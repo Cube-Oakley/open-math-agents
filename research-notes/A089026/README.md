@@ -1,6 +1,8 @@
-# Verified prime-cube exclusions for A089026
+# The Eldar–Ordowski conjecture for reciprocal-square numerators
 
-Let $A_m$ be the reduced numerator of the sum of the first $m$ reciprocal squares. The Eldar–Ordowski conjecture in A089026 reduces to proving that every $A_m$ for $m>0$ is cube-free. The original reduction proves that short checks on the first and second base-$p$ digits suffice to exclude a given prime cube at every index. [Original Lean reduction](../../reductions/oeis-a089026.R1.lean)
+Let $A_m$ be the reduced numerator of the sum of the first $m$ reciprocal squares. For $n>3$, the conjecture says $\gcd(n,A_{n-1})$ equals $n$ for prime $n$ and 1 for composite $n$. It reduces to proving that every $A_m$ for $m>0$ is cube-free. The original reduction proves that short checks on the first and second base-$p$ digits suffice to exclude a given prime cube at every index. [Original Lean reduction](../../reductions/oeis-a089026.R1.lean)
+
+The Eldar–Ordowski identity holds for every input from 4 through **one trillion**. It also holds for every input whose prime factors are at most **ten million**, and for every power of a prime at most **one hundred billion**. The sections below give the computations, Lean proofs, and the published prime search used for these bounds. The full conjecture remains open.
 
 The certificate proves that for every prime $p\le1103$ and every positive $m$, the cube $p^3$ does not divide $A_m$. For $p=16843$ the companion proof below extends the result to all positive indices. [Lean certificate](A089026Certificates.lean)
 
@@ -85,3 +87,22 @@ for p in 7 16843 2124679; do
   python3 verify_A089026_prime_factors.py --prime "$p"
 done
 ~~~
+
+### The gcd conjecture through one trillion
+
+The original Eldar–Ordowski identity holds for **every integer $4\le n\le10^{12}$**. This is a complete computational check of this range. The conjecture itself covers arbitrarily large inputs. The OEIS entry records an earlier check through $10^5$. [OEIS A007406](https://oeis.org/A007406)
+
+The prime case follows from the reciprocal-square congruence. For a composite failure, choose a prime $p$ dividing both $n$ and $A_{n-1}$, and put $r=n/p-1$. The full-block equivalence gives $p^3\mid A_r$. The all-index calculation already covers $p\le2{,}200{,}000$. For larger $p$ and this input limit we have $0<r<p$, so all the denominators at this earlier index are invertible modulo $p$. Exact reduced fractions verify $A_r<(2{,}200{,}000)^3$ for $1\le r\le24$. All remaining pairs therefore satisfy
+$$
+2{,}200{,}000 < p \le \lfloor10^{12}/26\rfloor,\qquad
+25\le r\le\lfloor10^{12}/p\rfloor-1.
+$$
+
+A segmented prime sieve and modular numerator recurrence checked all 470,096,888,984 of these pairs across 1,648,723,799 primes. There were 29,365 zero numerators modulo $p$. Recomputing each of those modulo $p^3$ gave **zero cube divisors**. The prime and pair counts agree with an independent prime-counting computation of $\pi(\lfloor N/26\rfloor)-\pi(2{,}200{,}000)$ and $\sum_{t=26}^{\lfloor N/2{,}200{,}001\rfloor}[\pi(\lfloor N/t\rfloor)-\pi(2{,}200{,}000)]$. At $N=130{,}000{,}000$, an independent calculation with exact reduced rational numerators reproduced all 2,371,175 pairs, the one hit modulo $p$, and its exclusion modulo $p^3$. That hit occurred at $r=33$, $p=2{,}815{,}507$ and $n=95{,}727{,}238$, where $A_{33}\bmod p^2=5{,}559{,}857{,}691{,}589$. These enumerations run outside Lean. [Bounded-input verifier](verify_A089026_inputs.cpp) · [Independent prime and pair counts](verify_A089026_counts.cpp)
+
+~~~sh
+g++ -std=c++17 -O3 -fopenmp verify_A089026_inputs.cpp -lgmpxx -lgmp -o bounded_inputs
+OMP_NUM_THREADS=8 ./bounded_inputs 1000000000000
+~~~
+
+For a second cutoff, the $N=100{,}000{,}000{,}000$ run checked 36,627,931,745 pairs, found 2,904 hits modulo $p$, and excluded every one modulo $p^3$.
