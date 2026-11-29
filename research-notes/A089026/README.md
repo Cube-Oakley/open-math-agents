@@ -20,6 +20,13 @@ Compile A089026Certificates.lean to A089026Certificates.olean in a directory on 
 
 For every prime $p>7$, a cube $p^3$ divides $A_{(p-1)/2}$ exactly when it divides $A_{p-1}$. Both conditions are equivalent to the classical order-five congruence $\binom{2p-1}{p-1}\equiv1\pmod{p^5}$. A Lean reduction leaves two open steps, ruling out this congruence and ruling out cubes at the remaining interior digits. It proves the endpoint formula by pairing factors of the binomial coefficient, then compares two different pairings of the same reciprocal-square sum. [Formal reduction and both equivalences](R_oeis_a089026_R1_H1_R1.lean)
 
+Write $h=(p-1)/2$, $S=H_{p-1}$, and $T_j=\sum_{i=1}^h i^{-j}$. Pairing $i$ with $p-i$, then pairing $2i$ with $p-2i$, gives two expressions for the same full sum modulo $p^3$:
+$$
+S\equiv 2T_2+2pT_3+3p^2T_4,\qquad
+S\equiv \tfrac12T_2+\tfrac14pT_3+\tfrac3{16}p^2T_4 .
+$$
+For $p\ge7$, $T_4\equiv0\pmod p$. Indeed, the full sum of inverse fourth powers is twice $T_4$ modulo $p$, and is zero by the power-sum identity on the nonzero residues. Taking eight times the second expression minus the first gives $7S\equiv2T_2\pmod{p^3}$. Both coefficients are units for $p>7$, so the two digits have the same divisibility tests through order three.
+
 ### A least counterexample must have a prime divisor of multiplicity one
 
 Suppose a composite input $n$ fails the gcd test, and let $p$ divide both $n$ and $A_{n-1}$. There is a composite witness $m\le n$ for the **same** prime $p$ for which $p\mid m$ and $p^2\nmid m$. Consequently a least counterexample cannot be a prime power or a powerful number (an integer in which every prime divisor appears at least twice). This implication is formalized by `simple_witness_le` and `conjecture_iff_simple_divisors`. [Lean proof of the descent](A089026Witnesses.lean)
@@ -28,7 +35,7 @@ For $p>7$ and $p^2\mid n$, write $n=p^2v$. If $v>1$, the full-block equivalence 
 
 For every prime $p\ge7$, **some composite power of $p$ fails exactly when** $\binom{2p-1}{p-1}\equiv1\pmod{p^5}$. A failure at $p^k$ descends to one at $p^2$, which is equivalent to $p^3\mid A_{p-1}$. Meštrović's endpoint congruence identifies this last condition with the binomial test. Lean checks the full equivalence in `prime_power_iff_binomial`. [Meštrović, Lemma 2(3)](https://arxiv.org/pdf/1108.4178)
 
-**Every composite prime power with base at most $10^{11}$ passes, with no restriction on the exponent.** Booker, Hathi, Mossinghoff, and Trudgian found exactly two primes through that bound satisfying the weaker modulus $p^4$ binomial test, namely 16,843 and 2,124,679. The independent residue calculations here exclude a numerator cube for both at $p-1$. All other bases in that interval fail even the weaker binomial test. The range combines their published exhaustive search, the local certificates for the two exceptions, and the theorem just proved. The large-range enumeration itself is external to Lean. [Booker et al.](https://arxiv.org/abs/2101.11157)
+**Every composite prime power with base at most $10^{11}$ passes, with no restriction on the exponent.** Booker, Hathi, Mossinghoff, and Trudgian found exactly two primes through that bound satisfying the weaker modulus $p^4$ binomial test, namely 16,843 and 2,124,679. The Lean certificates for both primes exclude a numerator cube at $p-1$ and at every other positive index. All other bases in that interval fail even the weaker binomial test. The range combines their published exhaustive search, the local certificates for the two exceptions, and the theorem just proved. The large-range enumeration itself is external to Lean. [Booker et al.](https://arxiv.org/abs/2101.11157)
 
 To check the two new modules in the same Lean environment, compile R_oeis_a089026_R1_H1_R1.lean to OMAReductions/R_oeis_a089026_R1_H1_R1.olean on the module path. Compile A089026Witnesses.lean with that module and A089026Certificates.olean available. Fresh imports and axiom audits for the equivalences and the descent reported only the three standard axioms listed above.
 
@@ -58,3 +65,23 @@ python3 generate_A089026_certificate.py 2124679 cert
 ~~~
 
 The 232 component files in the loop can be compiled independently. The final file imports all of them and prints the resulting theorem's axioms.
+
+### All prime divisors through ten million
+
+For each of the 664,579 primes $p\le10^7$, the cube $p^3$ is excluded at **every positive index**. We checked all 3,203,324,329,774 positive first digits for the primes $p\ge5$ in that range. The only first digits with a numerator divisible by $p^2$ were the following five.
+
+| Prime | First digits reaching order two |
+|---:|---|
+| 7 | 3 |
+| 16,843 | 8,421 and 16,842 |
+| 2,124,679 | 1,062,339 and 2,124,678 |
+
+The C++ scan updates a numerator and a unit denominator modulo $p^2$. Dividing both coordinates by the same invertible power of two at each step allows fast Montgomery reduction. A separate Python program recomputed each of those five hits and tested every child. The Lean certificates above also settle all indices at the three exceptional primes. The full ten-million cutoff is an integer computation outside Lean. It implies that the original gcd test passes at every input whose prime factors are all at most ten million, irrespective of the size of the input.
+
+~~~sh
+g++ -std=c++17 -O3 -fopenmp verify_A089026_first_digits.cpp -o first_digits
+OMP_NUM_THREADS=8 ./first_digits 10000000
+for p in 7 16843 2124679; do
+  python3 verify_A089026_prime_factors.py --prime "$p"
+done
+~~~
