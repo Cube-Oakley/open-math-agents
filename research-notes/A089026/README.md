@@ -31,3 +31,30 @@ For every prime $p\ge7$, **some composite power of $p$ fails exactly when** $\bi
 **Every composite prime power with base at most $10^{11}$ passes, with no restriction on the exponent.** Booker, Hathi, Mossinghoff, and Trudgian found exactly two primes through that bound satisfying the weaker modulus $p^4$ binomial test, namely 16,843 and 2,124,679. The independent residue calculations here exclude a numerator cube for both at $p-1$. All other bases in that interval fail even the weaker binomial test. The range combines their published exhaustive search, the local certificates for the two exceptions, and the theorem just proved. The large-range enumeration itself is external to Lean. [Booker et al.](https://arxiv.org/abs/2101.11157)
 
 To check the two new modules in the same Lean environment, compile R_oeis_a089026_R1_H1_R1.lean to OMAReductions/R_oeis_a089026_R1_H1_R1.olean on the module path. Compile A089026Witnesses.lean with that module and A089026Certificates.olean available. Fresh imports and axiom audits for the equivalences and the descent reported only the three standard axioms listed above.
+
+### The second known Wolstenholme prime
+
+Lean proves that $2124679^3$ never divides $A_m$ at any positive index $m$. This prime has 2,124,678 positive first digits. The only digits at which the numerator reaches order two are 1,062,339 and 2,124,678. The proof excludes a cube at every first digit, eliminates the children of both exceptional digits, and applies the general descent. The smaller exceptional prime 16,843 is covered separately above.
+
+### Reproducing the large Lean certificate
+
+The generic checker and interval proof generator are included below. The generator emits explicit starting and ending residues for intervals of 2,048 steps. Lean checks every step modulo the required prime power with `decide +kernel`, then joins the intervals and verifies the endpoint and child conditions. A bad boundary supplied by the generator fails the equality that joins the intervals. [Generic checker](A089026TwoDigit.lean) · [Certificate generator](generate_A089026_certificate.py)
+
+Use Lean 4.33.1 in the project's pinned Mathlib environment, with the compiled OMAReductions.R_oeis_a089026_R1 already on the module path. Run these commands from this directory with the corresponding project `LEAN_PATH` exported beforehand.
+
+~~~sh
+mkdir -p cert
+export LEAN_PATH="$PWD/cert:$LEAN_PATH"
+lean -s 131072 -o cert/A089026Certificates.olean A089026Certificates.lean
+lean -s 131072 -o cert/A089026TwoDigit.olean A089026TwoDigit.lean
+python3 generate_A089026_certificate.py 2124679 cert
+(
+  cd cert
+  for f in A089026P2124679?*.lean; do
+    lean -j 1 -s 65536 -o "${f%.lean}.olean" "$f" || exit 1
+  done
+  lean -s 131072 -o A089026P2124679.olean A089026P2124679.lean
+)
+~~~
+
+The 232 component files in the loop can be compiled independently. The final file imports all of them and prints the resulting theorem's axioms.
