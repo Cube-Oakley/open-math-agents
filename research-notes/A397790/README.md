@@ -73,6 +73,20 @@ $$
 $$
 Successive values of $n^{3/2}$ on this block are separated by at least $(3/2)Q^{1/2}$, by the mean value theorem. Summation over dyadic blocks now gives the stated bound. The prime number theorem yields the density conclusion. [Baker, Harman, and Pintz](https://academic.oup.com/plms/article-abstract/83/3/532/1479119)
 
+## A sharper bound from Mordell points and prime gaps
+
+For each fixed $\varepsilon>0$, the exceptional count satisfies
+$$
+E(X)\ll_\varepsilon X^{269/400+\varepsilon}.
+$$
+More generally, if $\sum_{p_n\le Y}(p_{n+1}-p_n)^2\ll_\eta Y^{\sigma+\eta}$ for every $\eta>0$, with $1\le\sigma\le 5/4$, the exponent is $(3\sigma-1)/4+\varepsilon$. Stadlmann proves the hypothesis with $\sigma=123/100$. [Stadlmann, Theorem 1](https://arxiv.org/pdf/2212.10867)
+
+To prove this, restrict to $Q<q\le2Q$. Let $g=b-a$, and choose a threshold $1\le D\le Q$. For $g\le D$ the midpoint criterion gives $|m^2-q^3|\le D^2/4$. The midpoints have size comparable to $Q^{3/2}$ by Bertrand's postulate and lie in a bounded number of dyadic ranges $N\le m\le2N$. Young's Theorem 1.1 bounds the number of integer pairs in such a range with $|m^2-q^3|\le K$ by $O_\eta(KN^{-1/3}+N^{1/3+\eta})$, provided $N\gg\sqrt{K}$. Take $K=D^2$. This gives $O_\varepsilon(D^2Q^{-1/2}+Q^{1/2+\varepsilon})$ candidate bases. Young's theorem counts both signs and all integer cube bases, so it applies directly. [Young, Theorem 1.1](https://arxiv.org/pdf/1405.7022)
+
+For $g>D$, all candidate values of $q^{3/2}$ in one gap lie in an interval of length at most $\sqrt{m^2+g^2/4}-m\le g^2/(8m)$. Consecutive integer bases give values separated by at least $(3/2)Q^{1/2}$. Thus one gap accounts for $O(1+g^2/Q^2)$ bases. Its left endpoint is below $(2Q)^{3/2}$, and $1<g^2/D^2$. Summing gives $O_\varepsilon(Q^{3\sigma/2+\varepsilon}(D^{-2}+Q^{-2}))$. This argument also covers a gap that crosses the end of the dyadic range.
+
+Take $D=Q^{(3\sigma+1)/8}$ to balance $D^2Q^{-1/2}$ with $Q^{3\sigma/2}D^{-2}$. The error $Q^{1/2+\varepsilon}$ is absorbed since $\sigma\ge1$. Summing the dyadic bounds proves the claim. In particular, the classical mean-square prime-gap bound under the Riemann hypothesis would give $E(X)\ll_\varepsilon X^{1/2+\varepsilon}$. The exponent $269/400$ above is unconditional. [Selberg's estimate, as recorded in Stadlmann's introduction](https://arxiv.org/pdf/2212.10867)
+
 ## Reproduction and status
 
 The [verification script](verify_A397790.py) takes the ten negative-parameter PDFs. Download them from the authors’ data page into one directory, retaining their names. The optional Hall and OEIS cross-checks take the original b-files. Run from this directory.
